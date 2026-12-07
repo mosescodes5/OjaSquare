@@ -1,8 +1,21 @@
 version: 2
 updates:
+  # Major upgrades (Next 16, React 19, Tailwind 4...) change the framework and need a deliberate migration,
+  # so Dependabot only proposes minor and patch updates, grouped into one pull request.
   - package-ecosystem: npm
     directory: "/"
     schedule: { interval: weekly }
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: "/"
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
