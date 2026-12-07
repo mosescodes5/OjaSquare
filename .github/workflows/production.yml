@@ -14,6 +14,7 @@ jobs:
     uses: ./.github/workflows/database-check.yml
 
   deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
     needs: [ci, db]
     runs-on: ubuntu-latest
     # Configure required reviewers on the "production" environment for manual approval.
