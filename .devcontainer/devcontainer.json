@@ -1,0 +1,10 @@
+{
+  "name": "OjaSquare",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "postCreateCommand": "corepack enable && corepack prepare pnpm@9.12.0 --activate && pnpm install",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "OjaSquare web", "onAutoForward": "openPreview" } },
+  "customizations": {
+    "vscode": { "extensions": ["dbaeumer.vscode-eslint", "bradlc.vscode-tailwindcss"] }
+  }
+}

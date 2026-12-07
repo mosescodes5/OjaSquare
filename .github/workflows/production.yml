@@ -1,0 +1,59 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  db:
+    uses: ./.github/workflows/database-check.yml
+
+  deploy:
+    needs: [ci, db]
+    runs-on: ubuntu-latest
+    # Configure required reviewers on the "production" environment for manual approval.
+    environment: production
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+      - name: Migrate production database (forward-only)
+        run: |
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          supabase db push --password "$SUPABASE_DB_PASSWORD"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: npm i -g vercel
+      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: vercel build --prod --token="$VERCEL_TOKEN"
+      - id: deploy
+        run: echo "url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+      - name: Smoke check
+        run: curl -fsS --retry 5 --retry-delay 5 "${{ steps.deploy.outputs.url }}" > /dev/null
+
+  notify:
+    needs: [ci, db, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Slack (skipped if no webhook configured)
+        env:
+          HOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$HOOK" ] && echo "No Slack webhook set; GitHub notifications only." && exit 0
+          curl -fsS -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"OjaSquare PRODUCTION: ${{ needs.deploy.result }} (${{ github.sha }})\"}" "$HOOK"

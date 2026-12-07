@@ -1,0 +1,48 @@
+name: Database check
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths: ["supabase/**", ".github/workflows/database-check.yml"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Warn on destructive statements
+        run: |
+          if grep -inE "drop (table|column|schema)|truncate" supabase/migrations/*.sql; then
+            echo "::warning::Destructive statements found. Confirm a backup and a forward-fix plan before production."
+          fi
+      - name: Stub Supabase auth schema
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/00_stubs.sql
+      - name: Apply migrations in order
+        run: |
+          for f in $(ls supabase/migrations/*.sql | sort); do
+            echo "Applying $f"; psql -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Apply seed
+        run: psql -v ON_ERROR_STOP=1 -f supabase/seed.sql
+      - name: RLS and workflow smoke tests
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_smoke.sql

@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { background: #FAFAF7; color: #202923; -webkit-tap-highlight-color: transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.skeleton {
+  background: linear-gradient(90deg, #eceee9 25%, #f6f7f3 37%, #eceee9 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* Respect people who ask their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Alive icons ---- */
+.ic .i-swing { transform-box: fill-box; transform-origin: 50% 8%; }
+.ic .i-spin, .ic .i-needle, .ic .i-blink, .ic .i-dot { transform-box: fill-box; transform-origin: 50% 50%; }
+.ic .i-needle { transition: transform .6s cubic-bezier(.3,1.6,.5,1); }
+.ic .i-lift, .ic .i-search, .ic .i-flutter { transition: transform .3s ease; transform-box: fill-box; }
+.ic .i-search { transform-origin: 30% 30%; }
+.ic .i-flutter { transform-origin: 50% 0; }
+.ic .i-bob { transform-box: fill-box; transform-origin: 50% 100%; }
+.ic .i-beat { transform-box: fill-box; transform-origin: 50% 55%; }
+.ic .i-blink { animation: blink 5s infinite; }
+.ic .i-check { stroke-dasharray: 34; stroke-dashoffset: 0; }
+
+.ic:hover .i-swing, .group:hover .i-swing { animation: swing .9s ease-in-out; }
+.ic:hover .i-spin, .group:hover .i-spin { animation: spin360 .8s linear infinite; }
+.ic:hover .i-needle, .group:hover .i-needle { transform: rotate(55deg); }
+.ic:hover .i-lift, .group:hover .i-lift { transform: translateY(-3px); }
+.ic:hover .i-search, .group:hover .i-search { transform: rotate(-14deg) scale(1.06); }
+.ic:hover .i-bob, .group:hover .i-bob { animation: bob .6s ease-in-out infinite; }
+.ic:hover .i-beat, .group:hover .i-beat, .ic.is-fav .i-beat { animation: beat 1s ease-in-out infinite; }
+.ic:hover .i-flutter, .group:hover .i-flutter { transform: skewX(-5deg); }
+.ic:hover .i-dot, .group:hover .i-dot { animation: dotbounce .7s ease-in-out infinite; }
+.ic:hover .i-d2, .group:hover .i-d2 { animation-delay: .12s; }
+.ic:hover .i-d3, .group:hover .i-d3 { animation-delay: .24s; }
+.ic:hover .i-check, .group:hover .i-check { animation: draw .5s ease-out; }
+
+@keyframes swing { 0%,100% { transform: rotate(0) } 20% { transform: rotate(14deg) } 40% { transform: rotate(-12deg) } 60% { transform: rotate(8deg) } 80% { transform: rotate(-4deg) } }
+@keyframes spin360 { to { transform: rotate(360deg) } }
+@keyframes beat { 0%,100% { transform: scale(1) } 30% { transform: scale(1.22) } 60% { transform: scale(.96) } }
+@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+@keyframes blink { 0%,94%,100% { transform: scaleY(1) } 97% { transform: scaleY(.1) } }
+@keyframes dotbounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+@keyframes draw { from { stroke-dashoffset: 34 } to { stroke-dashoffset: 0 } }
